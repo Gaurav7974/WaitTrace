@@ -1,5 +1,3 @@
-"""Fake connection/cursor doubles so checks can be tested without a server."""
-
 from __future__ import annotations
 
 from typing import Any, List, Optional, Sequence
@@ -32,8 +30,6 @@ class FakeInfo:
 
 
 class FakeConn:
-    """Each ``cursor()`` call consumes the next canned result set."""
-
     def __init__(self, result_sets: List[Sequence[Any]], server_version: int = 160002):
         self._result_sets = list(result_sets)
         self.executed: List = []

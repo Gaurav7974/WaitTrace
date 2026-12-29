@@ -1,16 +1,10 @@
-"""Indexes never used by any query since the last statistics reset.
-
-Primary keys, unique indexes and indexes backing constraints are
-excluded: they exist for integrity, not for reads.
-"""
-
 from __future__ import annotations
 
 from typing import Any
 
 from .base import Check, CheckResult, Severity, fetch_all, human_bytes
 
-WARN_TOTAL_BYTES = 50 * 1024 * 1024  # 50 MB of dead weight is worth acting on
+WARN_TOTAL_BYTES = 50 * 1024 * 1024
 
 SQL = """
 SELECT s.schemaname || '.' || s.relname AS table_name,

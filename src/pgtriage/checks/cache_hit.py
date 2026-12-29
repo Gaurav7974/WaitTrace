@@ -1,12 +1,10 @@
-"""Buffer cache hit ratio for tables and indexes."""
-
 from __future__ import annotations
 
 from typing import Any
 
 from .base import Check, CheckResult, Severity, fetch_all
 
-MIN_BLOCKS = 10_000  # below this, ratios are statistical noise
+MIN_BLOCKS = 10_000
 WARN_RATIO = 0.95
 
 SQL = """

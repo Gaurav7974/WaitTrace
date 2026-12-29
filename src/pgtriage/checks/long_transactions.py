@@ -1,9 +1,3 @@
-"""Long-running and idle-in-transaction sessions.
-
-An 'idle in transaction' session holds locks and pins the xmin horizon,
-preventing VACUUM from cleaning dead tuples in the whole database.
-"""
-
 from __future__ import annotations
 
 from typing import Any
@@ -12,7 +6,7 @@ from .base import Check, CheckResult, Severity, fetch_all
 
 LONG_TX = "5 minutes"
 IDLE_IN_TX = "1 minute"
-CRITICAL_IDLE_MIN = 30  # idle in transaction for 30+ min
+CRITICAL_IDLE_MIN = 30
 
 SQL = """
 SELECT pid,

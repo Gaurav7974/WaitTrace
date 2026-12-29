@@ -1,5 +1,3 @@
-"""Tables accumulating dead tuples faster than autovacuum cleans them."""
-
 from __future__ import annotations
 
 from typing import Any

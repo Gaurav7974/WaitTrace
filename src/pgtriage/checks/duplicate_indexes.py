@@ -1,10 +1,3 @@
-"""Indexes that are exact structural duplicates of each other.
-
-Two indexes are duplicates when they cover the same table, columns,
-operator classes, expressions and predicate — one of them is pure
-write amplification.
-"""
-
 from __future__ import annotations
 
 from typing import Any

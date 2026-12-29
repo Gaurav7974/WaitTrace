@@ -1,5 +1,3 @@
-"""Command-line interface for pg-triage."""
-
 from __future__ import annotations
 
 import argparse
@@ -106,7 +104,7 @@ def run_checks(conn: psycopg.Connection, checks: List, limit: int) -> List[Check
     for check in checks:
         try:
             results.append(check.run(conn, limit))
-        except Exception as exc:  # a broken check must not kill the report
+        except Exception as exc:
             results.append(
                 CheckResult(
                     slug=check.slug,
@@ -128,8 +126,6 @@ def exit_code_for(severity: Severity) -> int:
 
 
 def main(argv: Optional[List[str]] = None) -> int:
-    # Legacy Windows consoles (cp1252) cannot encode the report's unicode;
-    # degrade to '?' instead of crashing. Files are always written as UTF-8.
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(errors="replace")
 

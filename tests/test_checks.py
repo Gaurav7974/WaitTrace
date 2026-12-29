@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from datetime import timedelta
+
 import pytest
 
 from pgtriage.checks import ALL_CHECKS, get_checks
@@ -51,7 +53,7 @@ def test_slow_queries_uses_old_columns_before_pg13():
 
 
 def test_slow_queries_skips_when_extension_not_preloaded():
-    conn = FakeConn([[(1,)]])  # extension exists in pg_extension...
+    conn = FakeConn([[(1,)]])
 
     class BoomCursor:
         def __enter__(self):
@@ -60,7 +62,7 @@ def test_slow_queries_skips_when_extension_not_preloaded():
         def __exit__(self, *exc):
             pass
 
-        def execute(self, sql, params=None):  # ...but querying the view fails
+        def execute(self, sql, params=None):
             raise RuntimeError(
                 "pg_stat_statements must be loaded via shared_preload_libraries"
             )
@@ -73,8 +75,20 @@ def test_slow_queries_skips_when_extension_not_preloaded():
 
 
 def test_locks_critical_when_blocked_sessions_exist():
-    rows = [(101, "0:02:10", "UPDATE t SET x=1", 99, "idle in transaction", "BEGIN")]
-    result = LocksCheck().run(FakeConn([rows]), limit=10)
+    rows = [
+        (
+            101,
+            timedelta(seconds=130),
+            None,
+            "UPDATE t SET x=1",
+            99,
+            "idle in transaction",
+            "BEGIN",
+        )
+    ]
+    result = LocksCheck().run(FakeConn([rows], server_version=130000), limit=10)
+    assert result.headers[1:3] == ("Query ms", "Wait ms")
+    assert result.rows[0][1:3] == (130000, None)
     assert result.severity == Severity.CRITICAL
 
 

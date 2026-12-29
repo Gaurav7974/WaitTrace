@@ -24,3 +24,13 @@ Thumbs.db
 report.md
 report.json
 report.txt
+report.html
+report.svg
+.env
+.env.*
+*.pem
+*.key
+*.log
+*.dump
+.pgpass
+pgpass.conf

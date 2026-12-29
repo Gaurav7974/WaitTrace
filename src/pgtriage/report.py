@@ -1,9 +1,7 @@
-"""Render check results as a rich console report, Markdown or JSON."""
-
 from __future__ import annotations
 
 import json
-from typing import Any, Dict, List, Sequence
+from typing import Any, Dict, Sequence
 
 from rich import box
 from rich.console import Console
@@ -26,10 +24,10 @@ STYLE = {
 }
 
 EMOJI = {
-    Severity.OK: "✅",        # white heavy check mark
-    Severity.INFO: "ℹ️",  # information source
-    Severity.WARNING: "⚠️",  # warning sign
-    Severity.CRITICAL: "\U0001f534",  # red circle
+    Severity.OK: "✅",
+    Severity.INFO: "ℹ️",
+    Severity.WARNING: "⚠️",
+    Severity.CRITICAL: "\U0001f534",
 }
 
 
@@ -37,17 +35,23 @@ def overall_severity(results: Sequence[CheckResult]) -> Severity:
     return max((r.severity for r in results), default=Severity.OK)
 
 
-def render_console(results: Sequence[CheckResult], meta: Dict[str, Any], console: Console) -> None:
+def render_console(
+    results: Sequence[CheckResult], meta: Dict[str, Any], console: Console
+) -> None:
     console.print()
     console.print(
         f"[bold]pg-triage[/bold] v{meta['version']}  |  {meta['target']}  |  {meta['generated_at']}"
     )
     for r in results:
         console.print()
-        console.print(f"[{STYLE[r.severity]}][{LABEL[r.severity]}][/] [bold]{r.title}[/bold]")
+        console.print(
+            f"[{STYLE[r.severity]}][{LABEL[r.severity]}][/] [bold]{r.title}[/bold]"
+        )
         console.print(f"  {r.summary}")
         if r.rows:
-            table = Table(box=box.SIMPLE, header_style="bold", pad_edge=False, show_edge=False)
+            table = Table(
+                box=box.SIMPLE, header_style="bold", pad_edge=False, show_edge=False
+            )
             for h in r.headers:
                 table.add_column(h)
             for row in r.rows:

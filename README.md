@@ -1,112 +1,62 @@
-# pg-triage
+# WaitTrace
 
-> Fast, **read-only** PostgreSQL health checks from your terminal.
+**How much of a slow query was actually spent waiting for a lock?** A PostgreSQL statement can run for hundreds of milliseconds before another transaction blocks it. WaitTrace reports both clocks and identifies the blocker.
 
-[![CI](https://github.com/Ruamms/pg-triage/actions/workflows/ci.yml/badge.svg)](https://github.com/Ruamms/pg-triage/actions/workflows/ci.yml)
-![Python](https://img.shields.io/badge/python-3.9%2B-blue)
-![PostgreSQL](https://img.shields.io/badge/postgresql-10%E2%80%9317-336791)
-![License](https://img.shields.io/badge/license-MIT-green)
+[Diagnostic SQL](src/pgtriage/checks/locks.py) · [Live regression](tests/test_live_lock.py) · [Incident walkthrough](evidence/design.md) · [20-second demo](evidence/demo.mp4)
 
-🇧🇷 [Leia em português](README.pt-BR.md)
+![A statement aged 470.6 ms had been waiting for only 13.3 ms](evidence/summary.png)
 
-`pgtriage` connects to a PostgreSQL database and answers, in seconds, the questions a
-performance triage always starts with: *which indexes are dead weight, which queries burn
-the most time, which tables are bloated, and is anything blocked right now?*
+## What changed
 
-![pg-triage sample output](docs/demo.svg)
+This extension of [pg-triage](https://github.com/Ruamms/pg-triage/tree/1c8afb1e0a10a7ac7689fd10d1054ae8d6a941ba) ([MIT](LICENSE)) keeps the upstream CLI, connection handling and other checks. The original lock check measured time since query start. The revised query separates statement age from current lock wait, ranks longer waits first and retains blockers without a visible session row.
 
-*Sample output rendered from representative data.*
+| Field | Source | Meaning |
+|---|---|---|
+| Query ms | `pg_stat_activity.query_start` | Statement age, including prior work |
+| Wait ms | `pg_locks.waitstart` on an ungranted lock | Time in the current wait, not cumulative time blocked |
+| Blocking PID | `pg_blocking_pids()` | One row per reported relationship; PID 0 denotes a prepared transaction |
 
-## Why
+A missing timestamp means **unknown**, not zero. The JSON row now has seven columns. Consumers using positional indices should check the `headers` field. One snapshot cannot reconstruct previous waits.
 
-Every slow-database investigation starts with the same 30 minutes of copy-pasting catalog
-queries from old notes. `pgtriage` packages that first half hour into one command that is
-**safe to point at production**: the session is forced read-only
-(`default_transaction_read_only = on`) and every query is capped by a statement timeout.
+## Start with one clock
 
-## Checks
-
-| Check | What it finds |
-|---|---|
-| `overview` | Server version, database size, connections, uptime |
-| `unused-indexes` | Indexes with zero scans (excluding PK/unique/constraint indexes) |
-| `duplicate-indexes` | Structurally identical indexes — pure write amplification |
-| `slow-queries` | Top queries by total time via `pg_stat_statements` (PG 12 and 13+ layouts) |
-| `bloat` | Estimated dead space per table (check_postgres-derived estimation) |
-| `vacuum-health` | Tables where dead tuples outpace autovacuum |
-| `locks` | Sessions blocked right now, and who is blocking them |
-| `long-transactions` | Long-running and idle-in-transaction sessions (the silent VACUUM killers) |
-| `cache-hit` | Buffer cache hit ratio for tables and indexes |
-
-## Install
-
-```bash
-pipx install pg-triage        # recommended
-# or
-pip install pg-triage
+```sql
+SELECT pid, clock_timestamp() - waitstart AS lock_wait
+FROM pg_locks
+WHERE granted = false;
 ```
 
-## Usage
+Each row is a lock request that has not yet been granted. The full check joins the session by `pid` to get its query start time. `pg_blocking_pids()` lists the sessions in the way, and `unnest()` turns that list into one row per blocker. Python converts both durations to milliseconds.
 
-```bash
-# Connection via URI, flags, or standard libpq environment variables (PGHOST, PGPASSWORD, ~/.pgpass)
-pgtriage postgresql://user@localhost:5432/mydb
-pgtriage --host db.internal -U app -d mydb -W
+## Reproduce the finding
 
-# Run a subset of checks
-pgtriage --checks locks,long-transactions,slow-queries
+Use an activated Python virtual environment and a disposable PostgreSQL 14+ database. Install **from this checkout** to get the modified check. The package command remains `pgtriage`.
 
-# Generate a Markdown report you can hand to a client or paste in a ticket
-pgtriage -d mydb --format markdown -o report.md
-
-# JSON for scripting / monitoring pipelines
-pgtriage -d mydb --format json | jq '.overall'
-
-# List available checks
+```sh
+python -m pip install -e ".[dev]"
 pgtriage --list-checks
 ```
 
-### Exit codes
+The examples use a local database called `postgres` and assume authentication via a PostgreSQL password file or local settings. Adjust the user, database and port as needed.
 
-CI- and cron-friendly:
+PowerShell:
 
-| Code | Meaning |
-|---|---|
-| `0` | Healthy (or informational findings only) |
-| `1` | Warnings found |
-| `2` | Critical findings (e.g. blocked sessions) |
-| `3` | Connection or usage error |
+```powershell
+$env:PG_TRIAGE_TEST_DSN = 'postgresql://postgres@localhost:5432/postgres'
+python -m pytest -q -s tests/test_live_lock.py
+```
 
-Use `--exit-zero` when you only want the report, not the verdict.
+Linux or macOS:
 
-## Safety
+```sh
+export PG_TRIAGE_TEST_DSN='postgresql://postgres@localhost:5432/postgres'
+python -m pytest -q -s tests/test_live_lock.py
+```
 
-- **Read-only by design** — the session sets `default_transaction_read_only = on`; the tool
-  cannot write even by accident.
-- **Bounded** — every statement runs under a timeout (`--timeout`, default 30 s), so a check
-  can never pile onto an already struggling server.
-- **No password on the command line** — authentication follows libpq conventions
-  (`PGPASSWORD`, `~/.pgpass`, service files) or interactive prompt via `-W`.
+The worker spends 450 ms on other work before requesting an advisory lock. A read-only observer checks for a timing gap of at least 400 ms, verifies the owner PID and confirms rollback clears the wait. This corrects a measurement; it does not speed up the statement.
 
-## Compatibility
+Run `python -m pytest -q` for the full suite. All 22 tests passed locally on PostgreSQL 18.4. Without `PG_TRIAGE_TEST_DSN`, the live test skips.
 
-- Python 3.9+
-- PostgreSQL 10 through 17 (handles the `pg_stat_statements` column rename in PG 13)
-- `pg_stat_statements` is optional — the check degrades gracefully when absent
+## Inspect a database
 
-## Roadmap
-
-- `--compare` mode: diff two reports to show what changed after tuning
-- Index bloat estimation
-- Replication lag check
-
-## License
-
-[MIT](LICENSE) — © Ruan Sampaio
-
----
-
-Built by **Ruan Sampaio** — backend developer specialized in PostgreSQL performance triage
-on large ERP systems. Found it useful or need help with a slow database?
-[Open an issue](https://github.com/Ruamms/pg-triage/issues) or reach out on
-[GitHub](https://github.com/Ruamms).
+For a single read-only snapshot, run `pgtriage --host localhost -U postgres -d postgres -W --checks locks`. The CLI uses its own connection settings, not the test variable. Query snippets can contain sensitive values; review reports before sharing. [Upstream CLI reference](https://github.com/Ruamms/pg-triage/blob/1c8afb1e0a10a7ac7689fd10d1054ae8d6a941ba/README.md#usage).

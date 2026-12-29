@@ -1,9 +1,3 @@
-"""Top queries by cumulative execution time, from pg_stat_statements.
-
-Degrades gracefully when the extension is not installed. Handles the
-column rename in PostgreSQL 13 (total_time -> total_exec_time).
-"""
-
 from __future__ import annotations
 
 from typing import Any
@@ -58,7 +52,6 @@ class SlowQueriesCheck(Check):
         try:
             found = fetch_all(conn, sql, (limit,))
         except Exception as exc:
-            # Extension created but not preloaded: the view exists, querying it fails.
             if "shared_preload_libraries" in str(exc):
                 return self._result(
                     Severity.INFO,

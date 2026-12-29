@@ -1,19 +1,11 @@
-"""Estimated table bloat (dead space that VACUUM alone will not return).
-
-Estimation derived from the classic check_postgres.pl bloat query
-(Bucardo project). It relies on planner statistics, so results are an
-approximation — good enough for triage, not an audit. For exact numbers
-use the pgstattuple extension on the flagged tables.
-"""
-
 from __future__ import annotations
 
 from typing import Any
 
 from .base import Check, CheckResult, Severity, fetch_all, human_bytes
 
-MIN_WASTED_BYTES = 10 * 1024 * 1024  # ignore anything under 10 MB
-WARN_TOTAL_BYTES = 1024 * 1024 * 1024  # 1 GB wasted across the database
+MIN_WASTED_BYTES = 10 * 1024 * 1024
+WARN_TOTAL_BYTES = 1024 * 1024 * 1024
 
 SQL = """
 SELECT * FROM (
@@ -68,6 +60,7 @@ ADVICE = (
 )
 
 
+# Estimate adapted from Bucardo’s check_postgres.pl bloat query.
 class BloatCheck(Check):
     slug = "bloat"
     title = "Table bloat (estimated)"

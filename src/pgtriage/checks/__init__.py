@@ -1,10 +1,8 @@
-"""Check registry: the report runs these in order."""
-
 from __future__ import annotations
 
 from typing import List, Optional
 
-from .base import Check, CheckResult, Severity  # noqa: F401 (re-exported)
+from .base import Check, CheckResult as CheckResult, Severity as Severity
 from .overview import OverviewCheck
 from .unused_indexes import UnusedIndexesCheck
 from .duplicate_indexes import DuplicateIndexesCheck
@@ -29,7 +27,6 @@ ALL_CHECKS: List[Check] = [
 
 
 def get_checks(spec: Optional[str]) -> List[Check]:
-    """Resolve a comma-separated list of slugs; ``None`` means all checks."""
     if not spec:
         return list(ALL_CHECKS)
     by_slug = {c.slug: c for c in ALL_CHECKS}

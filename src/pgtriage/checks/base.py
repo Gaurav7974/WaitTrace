@@ -1,5 +1,3 @@
-"""Base types shared by all checks."""
-
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -8,8 +6,6 @@ from typing import Any, List, Optional, Sequence
 
 
 class Severity(IntEnum):
-    """Ordered so that ``max()`` over results yields the overall status."""
-
     OK = 0
     INFO = 1
     WARNING = 2
@@ -29,8 +25,6 @@ class CheckResult:
 
 
 class Check:
-    """A single diagnostic. Subclasses set ``slug``/``title`` and implement ``run``."""
-
     slug: str = ""
     title: str = ""
 
