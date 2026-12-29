@@ -40,7 +40,7 @@ def render_console(
 ) -> None:
     console.print()
     console.print(
-        f"[bold]pg-triage[/bold] v{meta['version']}  |  {meta['target']}  |  {meta['generated_at']}"
+        f"[bold]WaitTrace[/bold] v{meta['version']}  |  {meta['target']}  |  {meta['generated_at']}"
     )
     for r in results:
         console.print()
@@ -75,7 +75,7 @@ def render_markdown(results: Sequence[CheckResult], meta: Dict[str, Any]) -> str
         "# PostgreSQL triage report",
         "",
         f"- **Target:** `{meta['target']}`",
-        f"- **Generated:** {meta['generated_at']} by pg-triage v{meta['version']}",
+        f"- **Generated:** {meta['generated_at']} by WaitTrace v{meta['version']}",
         f"- **Overall status:** {EMOJI[overall]} **{overall.name}** "
         f"({counts[Severity.CRITICAL]} critical, {counts[Severity.WARNING]} warning)",
     ]

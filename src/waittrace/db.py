@@ -11,7 +11,7 @@ def connect(
     conn = psycopg.connect(
         conninfo,
         connect_timeout=connect_timeout_s,
-        application_name="pgtriage",
+        application_name="waittrace",
         autocommit=True,
     )
     with conn.cursor() as cur:

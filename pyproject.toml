@@ -3,12 +3,11 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "pg-triage"
+name = "waittrace"
 version = "0.1.0"
 description = "Fast, read-only PostgreSQL health checks: unused indexes, slow queries, table bloat, locks and more."
 readme = "README.md"
 license = { text = "MIT" }
-authors = [{ name = "Ruan Sampaio" }]
 requires-python = ">=3.9"
 dependencies = [
     "psycopg[binary]>=3.1",
@@ -46,14 +45,14 @@ dev = [
 ]
 
 [project.scripts]
-pgtriage = "pgtriage.cli:main"
+waittrace = "waittrace.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/Ruamms/pg-triage"
-Issues = "https://github.com/Ruamms/pg-triage/issues"
+Homepage = "https://github.com/Gaurav7974/WaitTrace"
+Issues = "https://github.com/Gaurav7974/WaitTrace/issues"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/pgtriage"]
+packages = ["src/waittrace"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

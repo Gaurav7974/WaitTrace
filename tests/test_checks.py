@@ -4,12 +4,12 @@ from datetime import timedelta
 
 import pytest
 
-from pgtriage.checks import ALL_CHECKS, get_checks
-from pgtriage.checks.base import Severity
-from pgtriage.checks.cache_hit import CacheHitCheck
-from pgtriage.checks.locks import LocksCheck
-from pgtriage.checks.slow_queries import SlowQueriesCheck
-from pgtriage.checks.unused_indexes import UnusedIndexesCheck
+from waittrace.checks import ALL_CHECKS, get_checks
+from waittrace.checks.base import Severity
+from waittrace.checks.cache_hit import CacheHitCheck
+from waittrace.checks.locks import LocksCheck
+from waittrace.checks.slow_queries import SlowQueriesCheck
+from waittrace.checks.unused_indexes import UnusedIndexesCheck
 
 from conftest import FakeConn
 

@@ -5,8 +5,8 @@ from concurrent.futures import ThreadPoolExecutor
 import psycopg
 import pytest
 
-from pgtriage import db
-from pgtriage.checks.locks import LocksCheck
+from waittrace import db
+from waittrace.checks.locks import LocksCheck
 
 
 def observe_wait(observer, worker_pid, owner_pid):
@@ -21,9 +21,9 @@ def observe_wait(observer, worker_pid, owner_pid):
 
 
 def test_lock_wait_excludes_earlier_work():
-    dsn = os.getenv("PG_TRIAGE_TEST_DSN")
+    dsn = os.getenv("WAITTRACE_TEST_DSN")
     if not dsn:
-        pytest.skip("Set PG_TRIAGE_TEST_DSN to a disposable PostgreSQL 14+ database")
+        pytest.skip("Set WAITTRACE_TEST_DSN to a disposable PostgreSQL 14+ database")
     with (
         db.connect(dsn) as observer,
         psycopg.connect(dsn) as owner,

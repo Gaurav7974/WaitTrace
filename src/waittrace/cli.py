@@ -24,7 +24,7 @@ EXIT_ERROR = 3
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="pgtriage",
+        prog="waittrace",
         description=(
             "Read-only PostgreSQL health checks: unused indexes, slow queries, "
             "table bloat, locks and more."
@@ -145,7 +145,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     try:
         conn = db.connect(build_conninfo(args), statement_timeout_s=args.timeout)
     except psycopg.Error as exc:
-        print(f"pgtriage: could not connect: {exc}", file=sys.stderr)
+        print(f"waittrace: could not connect: {exc}", file=sys.stderr)
         return EXIT_ERROR
 
     with conn:
@@ -168,7 +168,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         render_console(results, meta, console)
         if args.output:
             if args.output.endswith(".svg"):
-                console.save_svg(args.output, title="pg-triage")
+                console.save_svg(args.output, title="WaitTrace")
             elif args.output.endswith(".html"):
                 console.save_html(args.output)
             else:

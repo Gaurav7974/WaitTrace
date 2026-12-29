@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-from pgtriage.checks.base import Severity
-from pgtriage.cli import build_conninfo, build_parser, exit_code_for
+from waittrace.checks.base import Severity
+from waittrace.cli import build_conninfo, build_parser, exit_code_for
 
 
 def test_exit_codes():

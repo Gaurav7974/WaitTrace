@@ -4,8 +4,8 @@ import json
 
 from rich.console import Console
 
-from pgtriage.checks.base import CheckResult, Severity
-from pgtriage.report import overall_severity, render_console, render_json, render_markdown
+from waittrace.checks.base import CheckResult, Severity
+from waittrace.report import overall_severity, render_console, render_json, render_markdown
 
 META = {
     "version": "0.1.0",
