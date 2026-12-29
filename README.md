@@ -8,7 +8,7 @@
 
 ## What changed
 
-This extension of [pg-triage](https://github.com/Ruamms/pg-triage/tree/1c8afb1e0a10a7ac7689fd10d1054ae8d6a941ba) ([MIT](LICENSE)) keeps the upstream CLI, connection handling and other checks. The original lock check measured time since query start. The revised query separates statement age from current lock wait, ranks longer waits first and retains blockers without a visible session row.
+This checkout keeps the CLI, connection handling and other health checks. The lock check now separates statement age from current lock wait, ranks longer waits first and retains blockers without a visible session row.
 
 | Field | Source | Meaning |
 |---|---|---|
@@ -59,4 +59,8 @@ Run `python -m pytest -q` for the full suite. All 22 tests passed locally on Pos
 
 ## Inspect a database
 
-For a single read-only snapshot, run `pgtriage --host localhost -U postgres -d postgres -W --checks locks`. The CLI uses its own connection settings, not the test variable. Query snippets can contain sensitive values; review reports before sharing. [Upstream CLI reference](https://github.com/Ruamms/pg-triage/blob/1c8afb1e0a10a7ac7689fd10d1054ae8d6a941ba/README.md#usage).
+For a single read-only snapshot, run `pgtriage --host localhost -U postgres -d postgres -W --checks locks`. The CLI uses its own connection settings, not the test variable. Query snippets can contain sensitive values; review reports before sharing.
+
+---
+
+WaitTrace extends pg-triage (MIT). Upstream copyright notice: [LICENSE](LICENSE).
